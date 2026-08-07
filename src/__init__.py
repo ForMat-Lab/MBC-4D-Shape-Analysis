@@ -1,0 +1,1 @@
+"""Surface curvature analysis package."""

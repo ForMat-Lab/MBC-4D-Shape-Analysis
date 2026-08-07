@@ -1,0 +1,23 @@
+{
+  "experiment_name": "Synthetic Curvature Demonstration",
+  "date": "2026-08-07",
+  "data_file": "examples/example_displacement_data.xlsx",
+  "experiment_sheet": "Experiment",
+  "simulation_sheet": "Simulation",
+  "output_folder": "examples/example_results",
+  "report_file": "example_curvature_report.pdf",
+  "experiment_order": [
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "simulation_order": [
+    "S1",
+    "S3"
+  ],
+  "sample_labels": {
+    "S1": "S1",
+    "S2": "S2",
+    "S3": "S3"
+  }
+}
