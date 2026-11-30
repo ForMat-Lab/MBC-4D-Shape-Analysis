@@ -5,6 +5,25 @@ authors:
   - family-names: Mohseni
     given-names: Alale
     affiliation: "The Pennsylvania State University"
+  - family-names: Dombrovskij
+    given-names: Dennis
+    affiliation: "University of Freiburg"
+  - family-names: Schmidt-Kittler
+    given-names: Vincent
+    affiliation: "University of Freiburg"
+  - family-names: Wiese
+    given-names: Lukas
+    affiliation: "University of Freiburg"
+  - family-names: Mylo
+    given-names: Max D.
+    affiliation: "University of Freiburg"
+  - family-names: Gürsoy
+    given-names: Benay
+    affiliation: "The Pennsylvania State University"
+contact:
+  - family-names: Mohseni
+    given-names: Alale
+    affiliation: "The Pennsylvania State University"
 repository-code: "https://github.com/ForMat-Lab/MBC-4D-Shape-Analysis"
 license: MIT
 preferred-citation:

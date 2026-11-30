@@ -2,7 +2,7 @@
 
 ## Overview
 
-**MBC-4D-Shape-Analysis** contains the point-based surface curvature analysis from the article *4D printing of mycelium-based composites: quantifying shape-change via 3D-DIC* (Mohseni et al., 2026, Frontiers in Bioengineering and Biotechnology).
+**MBC-4D-Shape-Analysis** contains the point-based surface curvature analysis from the article *4D printing of mycelium-based composites: quantifying shape-change via 3D-DIC* (Mohseni et al., 2026, Frontiers in Bioengineering and Biotechnology). It was developed jointly by the Form and Matter (ForMat) Lab at The Pennsylvania State University and the Cluster of Excellence livMatS at the University of Freiburg.
 
 Flat mycelium-based composite (MBC) samples were robotically printed and left to deform freely while drying. Their shape change was measured with robotic 3D digital image correlation (3D-DIC). For one representative sample per group, the out-of-plane displacement W at nine tracking points (P0–P8) is fitted with a quadric surface at each timepoint. From the fitted surface the code calculates the principal curvatures, mean and Gaussian curvature, the radius of curvature in the dominant bending direction, the curvature anisotropy ratio, and the deformation mode (flat, monoclastic, synclastic or anticlastic).
 
@@ -26,6 +26,7 @@ Running the code on the included data reproduces Table 1 and Supplementary Table
 - [Input Data](#input-data)
 - [Method](#method)
 - [Outputs](#outputs)
+- [Development](#development)
 - [Acknowledgments](#acknowledgments)
 - [Citation](#citation)
 - [License](#license)
@@ -252,12 +253,22 @@ The simulation files are written only when `simulation_sheet` is set.
 
 ---
 
+## Development
+
+This software was developed jointly by the Form and Matter (ForMat) Lab at The Pennsylvania State University and the Cluster of Excellence livMatS at the University of Freiburg, as part of the collaborative research presented in the article.
+
+- **Authors:** Alale Mohseni, Dennis Dombrovskij, Vincent Schmidt-Kittler, Lukas Wiese, Max D. Mylo, Benay Gürsoy
+- **Maintainer:** Alale Mohseni
+- **Institutions:**
+  - Form and Matter (ForMat) Lab, Department of Architecture, The Pennsylvania State University, USA
+  - Cluster of Excellence livMatS and Department of Microsystems Engineering, University of Freiburg, Germany
+- **Year:** 2026
+
+---
+
 ## Acknowledgments
 
-- **Author:** Alale Mohseni
-- **Maintainer:** Alale Mohseni
-- **Institution:** Form and Matter (ForMat) Lab, The Pennsylvania State University
-- **Year:** 2026
+We would like to acknowledge the support of the Convergence Center for Living Multifunctional Material Systems (LiMC2) and the Cluster of Excellence Living, Adaptive and Energy-autonomous Materials Systems (livMatS) through the Living Multifunctional Materials Collaborative Research Seed Grant Program. The Penn State team acknowledges the use of the facilities at the Mushroom Research Center, Penn State University, during the course of this research.
 
 ---
 
