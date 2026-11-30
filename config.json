@@ -1,24 +1,12 @@
 {
   "experiment_name": "MBC Representative Sample Curvature Analysis",
-  "date": "",
   "data_file": "data/displacement_data.xlsx",
   "experiment_sheet": "Experiment",
   "simulation_sheet": "Simulation",
   "output_folder": "results",
   "report_file": "curvature_analysis_report.pdf",
-  "experiment_order": [
-    "A",
-    "B",
-    "C",
-    "A'",
-    "B'",
-    "C'"
-  ],
-  "simulation_order": [
-    "A'",
-    "A",
-    "C'"
-  ],
+  "experiment_order": ["A", "B", "C", "A'", "B'", "C'"],
+  "simulation_order": ["A'", "A", "C'"],
   "sample_labels": {
     "A": "A3",
     "B": "B3",

@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article below."
+title: "MBC-4D-Shape-Analysis"
+authors:
+  - family-names: Mohseni
+    given-names: Alale
+    affiliation: "The Pennsylvania State University"
+repository-code: "https://github.com/ForMat-Lab/MBC-4D-Shape-Analysis"
+license: MIT
+preferred-citation:
+  type: article
+  title: "4D printing of mycelium-based composites: quantifying shape-change via 3D-DIC"
+  authors:
+    - family-names: Mohseni
+      given-names: Alale
+    - family-names: Dombrovskij
+      given-names: Dennis
+    - family-names: Schmidt-Kittler
+      given-names: Vincent
+    - family-names: Wiese
+      given-names: Lukas
+    - family-names: Mylo
+      given-names: Max D.
+    - family-names: Gürsoy
+      given-names: Benay
+  journal: "Frontiers in Bioengineering and Biotechnology"
+  volume: 14
+  start: 1973896
+  year: 2026
+  doi: "10.3389/fbioe.2026.1973896"

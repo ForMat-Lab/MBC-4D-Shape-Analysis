@@ -1,7 +1,12 @@
 .venv/
+venv/
 __pycache__/
 *.py[cod]
-results/
 .pytest_cache/
+.ipynb_checkpoints/
 .DS_Store
+Thumbs.db
+~$*.xlsx
+
+results/
 examples/example_results/

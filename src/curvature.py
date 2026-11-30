@@ -1,71 +1,69 @@
-"""Quadric surface reconstruction and curvature calculation.
-
-This module contains the numerical method supporting the point-based surface
-curvature analysis. It intentionally contains no file I/O and no PDF code so
-that the mathematical workflow can be read and reused independently.
-"""
+"""Quadric surface fitting and curvature descriptors for nine tracking points."""
 
 import numpy as np
 
 POINT_COLUMNS = [f"P{i}" for i in range(9)]
-K_TOL = 1e-9
 
-# P0-P8 form a 120 x 120 mm grid centered on the 130 x 130 mm sample.
+# (x, y) of P0-P8 in mm, relative to the sample center (Figure 5A).
 POINT_COORDS = np.array([
-    [-60.0,  60.0], [0.0,  60.0], [60.0,  60.0],
-    [-60.0,   0.0], [0.0,   0.0], [60.0,   0.0],
     [-60.0, -60.0], [0.0, -60.0], [60.0, -60.0],
+    [-60.0,   0.0], [0.0,   0.0], [60.0,   0.0],
+    [-60.0,  60.0], [0.0,  60.0], [60.0,  60.0],
 ])
 
-# For z(x,y) = ax^2 + bxy + cy^2 + dx + ey + f, each point contributes
-# one row [x^2, xy, y^2, x, y, 1] to the 9 x 6 design matrix M.
-x = POINT_COORDS[:, 0]
-y = POINT_COORDS[:, 1]
-DESIGN_MATRIX = np.column_stack((x**2, x*y, y**2, x, y, np.ones_like(x)))
+ZERO_TOL = 1e-9
 
 
-def fit_quadric(displacements):
-    """Fit the nine W displacements to a quadric surface by least squares.
+def design_matrix(coords=POINT_COORDS):
+    x, y = coords[:, 0], coords[:, 1]
+    return np.column_stack((x**2, x * y, y**2, x, y, np.ones_like(x)))
 
-    Returns the coefficients [a, b, c, d, e, f] of
 
-        z(x,y) = ax^2 + bxy + cy^2 + dx + ey + f.
+def fit_quadric(w, coords=POINT_COORDS):
+    """Least-squares fit of z(x, y) = ax^2 + bxy + cy^2 + dx + ey + f (Eq. 1).
+
+    Parameters
+    ----------
+    w : array_like, shape (n,)
+        Out-of-plane displacement at each point, in mm.
+    coords : ndarray, shape (n, 2)
+        Point coordinates in mm.
+
+    Returns
+    -------
+    ndarray, shape (6,)
+        Coefficients a, b, c, d, e, f.
     """
-    z = np.asarray(displacements, dtype=float)
-    if z.shape != (9,):
-        raise ValueError("Each row must contain exactly nine P0-P8 values.")
-    coefficients, *_ = np.linalg.lstsq(DESIGN_MATRIX, z, rcond=None)
-    return coefficients
+    w = np.asarray(w, dtype=float)
+    if w.shape != (len(coords),):
+        raise ValueError(f"expected {len(coords)} displacement values, got shape {w.shape}")
+    if not np.all(np.isfinite(w)):
+        raise ValueError("displacement values must be finite")
+    coeffs, *_ = np.linalg.lstsq(design_matrix(coords), w, rcond=None)
+    return coeffs
 
 
-def principal_curvatures(coefficients):
-    """Return k1, k2 and their in-plane principal directions.
+def principal_curvatures(coeffs):
+    """Eigenvalues and eigenvectors of the shape operator C = [[2a, b], [b, 2c]] (Eq. 2).
 
-    Following the manuscript formulation, the quadratic coefficients define
+    k1 is the principal curvature with the larger magnitude and k2 the other one.
+    v1 and v2 are the corresponding unit directions in the x-y plane.
 
-        C = [[2a, b],
-             [ b, 2c]].
-
-    The eigenvalues of C are used as the two principal curvatures. k1 is the
-    curvature with the larger absolute magnitude. The associated normalized
-    eigenvectors are returned for plotting the k1 and k2 directions.
+    Returns
+    -------
+    k1, k2 : float
+    v1, v2 : ndarray, shape (2,)
     """
-    a, b, c = coefficients[:3]
-    C = np.array([[2.0 * a, b], [b, 2.0 * c]])
-    values, vectors = np.linalg.eigh(C)
-
-    order = np.argsort(np.abs(values))[::-1]
-    k1, k2 = values[order]
-    v1 = vectors[:, order[0]]
-    v2 = vectors[:, order[1]]
-    return float(k1), float(k2), v1, v2
+    a, b, c = coeffs[:3]
+    values, vectors = np.linalg.eigh([[2.0 * a, b], [b, 2.0 * c]])
+    i, j = np.argsort(np.abs(values))[::-1]
+    return float(values[i]), float(values[j]), vectors[:, i], vectors[:, j]
 
 
-def classify_mode(k1, k2):
-    """Classify the surface from the two principal curvatures."""
-    k1_zero = abs(k1) <= K_TOL
-    k2_zero = abs(k2) <= K_TOL
-
+def deformation_mode(k1, k2, tol=ZERO_TOL):
+    """Classify the surface as flat, monoclastic, synclastic or anticlastic (Figure 5B)."""
+    k1_zero = abs(k1) <= tol
+    k2_zero = abs(k2) <= tol
     if k1_zero and k2_zero:
         return "Flat"
     if k1_zero or k2_zero:
@@ -73,49 +71,31 @@ def classify_mode(k1, k2):
     return "Synclastic" if k1 * k2 > 0 else "Anticlastic"
 
 
-def curvature_descriptors(coefficients):
-    """Calculate k1, k2, H, K, R1, A and deformation mode."""
-    k1, k2, v1, v2 = principal_curvatures(coefficients)
-    H = (k1 + k2) / 2.0
-    K = k1 * k2
-    R1 = np.inf if abs(k1) <= K_TOL else 1.0 / k1
-    A = np.inf if abs(k2) <= K_TOL else k1 / k2
+def analyze(w, coords=POINT_COORDS):
+    """Fit one set of displacements and return the curvature descriptors.
 
-    return {
+    Returns a dict with k1, k2, H, K, R1, A, mode, the quadric coefficients
+    a-f and the principal directions (v1x, v1y, v2x, v2y). R1 and A are
+    infinite when k1 or k2 is zero.
+    """
+    coeffs = fit_quadric(w, coords)
+    k1, k2, v1, v2 = principal_curvatures(coeffs)
+
+    result = {
         "k1": k1,
         "k2": k2,
-        "H": H,
-        "K": K,
-        "R1": R1,
-        "A": A,
-        "Mode": classify_mode(k1, k2),
-        "v1x": float(v1[0]),
-        "v1y": float(v1[1]),
-        "v2x": float(v2[0]),
-        "v2y": float(v2[1]),
+        "H": (k1 + k2) / 2.0,
+        "K": k1 * k2,
+        "R1": 1.0 / k1 if abs(k1) > ZERO_TOL else np.inf,
+        "A": k1 / k2 if abs(k2) > ZERO_TOL else np.inf,
+        "mode": deformation_mode(k1, k2),
     }
-
-
-def analyze_displacements(displacements):
-    """Fit one surface and return coefficients plus curvature descriptors."""
-    coefficients = fit_quadric(displacements)
-    result = curvature_descriptors(coefficients)
-    for name, value in zip(("a", "b", "c", "d", "e", "f"), coefficients):
-        result[name] = float(value)
+    result.update(zip("abcdef", map(float, coeffs)))
+    result.update(v1x=float(v1[0]), v1y=float(v1[1]), v2x=float(v2[0]), v2y=float(v2[1]))
     return result
 
 
-def evaluate_surface(coefficients, X, Y, z_scale=1.0):
-    """Evaluate a fitted quadric on an x-y grid."""
-    a, b, c, d, e, f = coefficients
-    return z_scale * (a * X**2 + b * X * Y + c * Y**2 + d * X + e * Y + f)
-
-
-def evaluate_direction_curve(coefficients, direction, extent=55.0, points=80, z_scale=1.0):
-    """Evaluate a centerline through the surface along one principal direction."""
-    t = np.linspace(-extent, extent, points)
-    direction = np.asarray(direction, dtype=float)
-    xs = t * direction[0]
-    ys = t * direction[1]
-    zs = evaluate_surface(coefficients, xs, ys, z_scale=z_scale)
-    return xs, ys, zs
+def quadric(coeffs, x, y):
+    """Evaluate the fitted surface at x, y."""
+    a, b, c, d, e, f = coeffs
+    return a * x**2 + b * x * y + c * y**2 + d * x + e * y + f
